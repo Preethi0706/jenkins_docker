@@ -14,7 +14,7 @@ pipeline {
                 message: "Build #${env.BUILD_NAME} started"
            )
                 git branch: 'main', 
-                url: 'https://github.com/Preethi0706/Maven-CI.git', 
+                url: 'https://github.com/Preethi0706/jenkins_docker.git', 
                 credentialsId: 'Github-Token'
             }
         }
