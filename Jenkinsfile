@@ -10,7 +10,7 @@ pipeline {
     stages {
      stage('Checkout') {
             steps {
-         slackSend(channel: 'C0CTX1N97UP', 
+         slackSend(channel: 'C0CV8PK4KNC', 
                 message: "Build #${env.BUILD_NAME} started"
            )
                 git branch: 'main', 
@@ -47,12 +47,12 @@ pipeline {
 
  post {
         success {
-            slackSend(channel: 'C0CTX1N97UP', 
+            slackSend(channel: 'C0CV8PK4KNC', 
             
             message: "Build #${env.BUILD_NUMBER} SUCCESS")
         }
         failure {
-            slackSend(channel: 'C0CTX1N97UP', 
+            slackSend(channel: 'C0CV8PK4KNC', 
             
             message: "Build #${env.BUILD_NUMBER} FAILED"
             )
