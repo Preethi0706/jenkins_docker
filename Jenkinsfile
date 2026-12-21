@@ -8,13 +8,13 @@ pipeline {
     }
 
     stages {
-     stage('Checkout') {
+        stage('Checkout') {
             steps {
-         slackSend(channel: 'C0CV8PK4KNC', 
-                message: "Build #${env.BUILD_NAME} started"
-           )
+                slackSend(channel: 'C0CV8PK4KNC', 
+                message: "Build #${env.BUILD_NUMBER} started"
+                )
                 git branch: 'main', 
-                url: 'https://github.com/Preethi0706/jenkins_docker.git', 
+                url: 'https://github.com/Preethi0706/Maven-CI.git', 
                 credentialsId: 'Github-Token'
             }
         }
@@ -37,27 +37,30 @@ pipeline {
             }
         }
 
-       
-    stage('Run Application') {
+        stage('Run Application') {
             steps {
                 bat 'mvn exec:java -Dexec.mainClass="com.example.app.App"'
             }
         }
     }
 
- post {
+    post {
         success {
             slackSend(channel: 'C0CV8PK4KNC', 
-            
+          
             message: "Build #${env.BUILD_NUMBER} SUCCESS")
         }
         failure {
             slackSend(channel: 'C0CV8PK4KNC', 
-            
+           
             message: "Build #${env.BUILD_NUMBER} FAILED"
             )
         }
-    
+        unstable {
+            slackSend(channel: 'C0CV8PK4KNC', 
+           
+            message: "Build #${env.BUILD_NUMBER} UNSTABLE"
+            )
         }
     }
 }
