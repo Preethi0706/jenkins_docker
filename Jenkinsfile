@@ -1,72 +1,63 @@
+
 pipeline {
     agent any
 
-    environment {
-        DOCKER_IMAGE = 'my-python-app3'
-        IMAGE_TAG = 'latest'
-        CONTAINER_NAME = 'my-python-container'
-        APP_PORT = '5000'
+    tools {
+        maven 'Maven'
+        jdk 'JDK25'
     }
 
     stages {
-
-        // Stage 1: Build Docker Image
-        stage('Build Docker Image') {
+     stage('Checkout') {
             steps {
-                bat '''
-                    docker build -t %DOCKER_IMAGE%:%IMAGE_TAG% .
-                '''
+         slackSend(channel: 'C0CTX1N97UP', 
+                message: "Build #${env.BUILD_NAME} started"
+           )
+                git branch: 'main', 
+                url: 'https://github.com/Preethi0706/Maven-CI.git', 
+                credentialsId: 'Github-Token'
             }
         }
 
-        // Stage 2: Docker Environment Check
-        stage('Docker Environment Check') {
+        stage('Build') {
             steps {
-                powershell '''
-                    Write-Host "Windows User:"
-                    whoami
-
-                    Write-Host "Docker Version:"
-                    docker --version
-
-                    Write-Host "Docker Engine:"
-                    docker info --format "{{.ServerVersion}}"
-                '''
+                bat 'mvn clean compile'
             }
         }
 
-        // Stage 3: Deploy Container Locally
-        stage('Deploy Container') {
+        stage('Test') {
             steps {
-                bat '''
-                    docker stop %CONTAINER_NAME% 2>NUL
-                    docker rm %CONTAINER_NAME% 2>NUL
+                bat 'mvn test'
+            }
+        }
 
-                    docker run -d ^
-                        --name %CONTAINER_NAME% ^
-                        -p %APP_PORT%:%APP_PORT% ^
-                        %DOCKER_IMAGE%:%IMAGE_TAG%
+        stage('Package') {
+            steps {
+                bat 'mvn package'
+            }
+        }
 
-                    docker ps
-                '''
+       
+    stage('Run Application') {
+            steps {
+                bat 'mvn exec:java -Dexec.mainClass="com.example.app.App"'
             }
         }
     }
 
-    post {
+ post {
         success {
-            echo 'CI/CD Pipeline completed successfully!'
-            echo 'Docker image built locally.'
-            echo 'Application deployed successfully.'
-            echo 'Application URL: http://localhost:5000'
+            slackSend(channel: 'C0CTX1N97UP', 
+            
+            message: "Build #${env.BUILD_NUMBER} SUCCESS")
         }
-
         failure {
-            echo 'CI/CD Pipeline failed. Check the Console Output.'
+            slackSend(channel: 'C0CTX1N97UP', 
+            
+            message: "Build #${env.BUILD_NUMBER} FAILED"
+            )
         }
-
-        always {
-            echo 'Pipeline execution completed.'
+    
         }
     }
 }
